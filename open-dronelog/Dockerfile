@@ -37,8 +37,10 @@ RUN set -eu; \
     grep -q 'src="base-href.js"' index.html; \
     grep -q 'src="assets/' index.html; \
     grep -q 'href="assets/' index.html; \
+    # NOTE: single $ — a shell-form RUN is handed to /bin/sh verbatim, so "$$f"
+    # would reach the shell as "$$" (its own PID) plus an "f".
     for f in assets/*.js; do \
-        sed -i -E 's#"/assets/([^"]*)",import\.meta\.url#"./\1",import.meta.url#g; s#="/api"#="api"#g; s#"/assets/#"assets/#g' "$$f"; \
+        sed -i -E 's#"/assets/([^"]*)",import\.meta\.url#"./\1",import.meta.url#g; s#="/api"#="api"#g; s#"/assets/#"assets/#g' "$f"; \
     done; \
     grep -rq '="api"' assets/; \
     ! grep -rq '="/api"' assets/; \
