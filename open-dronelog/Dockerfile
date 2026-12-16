@@ -39,13 +39,19 @@ RUN set -eu; \
     grep -q 'href="assets/' index.html; \
     # NOTE: single $ — a shell-form RUN is handed to /bin/sh verbatim, so "$$f"
     # would reach the shell as "$$" (its own PID) plus an "f".
+    # Also rewrite Vite's __vitePreload assetsURL helper ("/"+dep -> dep) so
+    # lazy-loaded chunks (e.g. ChatPanel CSS) resolve against <base> under ingress.
     for f in assets/*.js; do \
-        sed -i -E 's#"/assets/([^"]*)",import\.meta\.url#"./\1",import.meta.url#g; s#="/api"#="api"#g; s#"/assets/#"assets/#g' "$f"; \
+        sed -i -E \
+            's#"/assets/([^"]*)",import\.meta\.url#"./\1",import.meta.url#g; s#="/api"#="api"#g; s#"/assets/#"assets/#g; s#"modulepreload",([A-Za-z0-9_$]+)=function\(([A-Za-z0-9_$]+)\)\{return"/"\+\2\}#"modulepreload",\1=function(\2){return \2}#g' \
+            "$f"; \
     done; \
     grep -rq '="api"' assets/; \
+    grep -rqE '"modulepreload",[A-Za-z0-9_$]+=function\(([A-Za-z0-9_$]+)\)\{return \1\}' assets/; \
     ! grep -rq '="/api"' assets/; \
     ! grep -rq '"/assets/' assets/; \
-    ! grep -rq 'new URL("/assets/' assets/
+    ! grep -rq 'new URL("/assets/' assets/; \
+    ! grep -rqE '"modulepreload",[A-Za-z0-9_$]+=function\(([A-Za-z0-9_$]+)\)\{return"/"\+\1\}' assets/
 
 COPY run.sh /app/run.sh
 RUN chmod +x /app/run.sh
