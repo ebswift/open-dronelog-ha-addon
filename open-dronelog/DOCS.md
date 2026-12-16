@@ -17,7 +17,16 @@ Open DroneLog is a local-first drone flight log viewer with interactive charts, 
 This add-on runs the Open DroneLog web application inside Home Assistant.
 Your data is stored locally on your HA instance — nothing is sent to the cloud.
 
-The web interface is accessible on port **8080** (configurable) or via the **Open web UI** button on the add-on page.
+The app runs behind ingress, so it opens **inside the Home Assistant interface**
+from a real sidebar entry: turn on **Show in sidebar** on this app's page
+(the entry is offered to non-admin users too, icon `mdi:drone`). Ingress is
+proxied by Home Assistant on its own origin under `/api/hassio_ingress/…`; the
+image rewrites the SPA's asset and API URLs to be document-relative so the app
+works both there and at the direct address.
+
+The direct LAN address still works and is the better choice for bulk uploads or
+a full database restore: port **8080** (configurable), or the **Open web UI**
+button on the app page.
 
 ## Auto-sync
 

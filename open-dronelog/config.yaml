@@ -2,7 +2,7 @@
 # https://github.com/ebswift/open-dronelog-ha-addon
 
 name: "Open DroneLog"
-version: "4.0.1"
+version: "4.0.2"
 slug: open-dronelog
 description: "Local-first drone flight log viewer with charts, maps, and analytics. Supports DJI and Litchi CSV formats."
 url: "https://github.com/ebswift/open-dronelog-ha-addon"
@@ -18,6 +18,22 @@ startup: application
 boot: auto
 
 webui: "http://[HOST]:[PORT:8080]/"
+
+# Serve the app inside the Home Assistant interface and give it a real sidebar
+# entry, like other apps. The UI toggle is "Show in sidebar" on this app's page;
+# ingress is the same nginx on port 80, so no extra port or header change is
+# needed — HA proxies it on its own origin. ingress_stream keeps the AI-chat and
+# sync server-sent events unbuffered, and panel_admin:false shows the entry to
+# non-admin users too.
+ingress: true
+ingress_port: 80
+ingress_stream: true
+panel_icon: "mdi:drone"
+panel_title: "Open DroneLog"
+panel_admin: false
+
+# The direct LAN URL (webui + the mapped port below) keeps working for big
+# uploads/backup restores, which are less happy going through an ingress proxy.
 
 # Map HAOS /share so users can drop logs in /share/drone-logs for auto-sync.
 # read_only: false for reliable subdirectory handling on HAOS.

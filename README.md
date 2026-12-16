@@ -40,6 +40,18 @@ To automatically import DJI logs dropped into HA's shared folder:
 - Litchi CSV exports
 - Third-party apps (Dronelink, DroneDeploy) via DJIFly fallback
 
+## Open it from the Home Assistant sidebar
+
+This app supports **ingress**: switch on **Show in sidebar** on the app page and
+Open DroneLog gets its own sidebar entry and opens inside the Home Assistant
+interface. The direct `http://<host>:8080/` URL keeps working as well.
+
+Upstream's prebuilt SPA hardcodes `/assets/…` and an `/api` base, which only
+work when the app owns the origin root; HA ingress serves it under
+`/api/hassio_ingress/<token>/`. The wrapper image rewrites those URLs to be
+document-relative and pins `<base>` (see `open-dronelog/base-href.js`), which is
+what makes the sidebar entry render instead of a blank frame.
+
 ## More info
 
 - [Open DroneLog on GitHub](https://github.com/arpanghosh8453/open-dronelog)
