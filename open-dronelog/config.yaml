@@ -38,6 +38,7 @@ options:
   SYNC_LOGS_PATH: ""
   SYNC_INTERVAL: ""
   LOG_LEVEL: "info"
+  ALLOW_PRIVATE_PROVIDERS: false
 
 schema:
   DJI_API_KEY: "str?"
@@ -45,6 +46,15 @@ schema:
   SYNC_LOGS_PATH: "str?"
   SYNC_INTERVAL: "str?"
   LOG_LEVEL: "list(trace|debug|info|warn|error)"
+  ALLOW_PRIVATE_PROVIDERS: "bool"
+
+options_description:
+  DJI_API_KEY: "Your personal DJI API key (optional)."
+  KEEP_UPLOADED_FILES: "Keep uploaded log files after import."
+  SYNC_LOGS_PATH: "Folder watched by auto-sync, e.g. /share/drone-logs."
+  SYNC_INTERVAL: "Cron for auto-sync (6 fields, seconds first)."
+  LOG_LEVEL: "Backend log verbosity."
+  ALLOW_PRIVATE_PROVIDERS: "Allow the AI chat to connect to OpenAI-compatible providers on private/LAN addresses (sets CHAT_ALLOW_PRIVATE_PROVIDERS). Only enable on a trusted network. Cloud metadata/link-local addresses stay blocked."
 
 # /data is always provided by Supervisor for persistent storage
 init: false

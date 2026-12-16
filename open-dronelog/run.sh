@@ -37,6 +37,14 @@ if [ -f "$CONFIG_PATH" ]; then
 
     LOG_LEVEL=$(jq -r '.LOG_LEVEL // "info"' "$CONFIG_PATH")
     export RUST_LOG="$LOG_LEVEL"
+
+    # Open DroneLog blocks private-range provider addresses in its chat guard
+    # unless CHAT_ALLOW_PRIVATE_PROVIDERS=true is set in the container env.
+    # Supervisor exposes no env-var UI for add-ons, so map the bool option.
+    ALLOW_PRIVATE_PROVIDERS=$(jq -r '.ALLOW_PRIVATE_PROVIDERS // false' "$CONFIG_PATH")
+    if [ "$ALLOW_PRIVATE_PROVIDERS" = "true" ]; then
+        export CHAT_ALLOW_PRIVATE_PROVIDERS=true
+    fi
 else
     printf ' WARNING: /data/options.json not found - using defaults\n'
 fi
@@ -50,6 +58,7 @@ printf ' KEEP_UPLOADED_FILES:%s\n' " ${KEEP_UPLOADED_FILES:-true}"
 printf ' SYNC_LOGS_PATH:     %s\n' "${SYNC_LOGS_PATH:-(not set)}"
 printf ' SYNC_INTERVAL:      %s\n' "${SYNC_INTERVAL:-(not set)}"
 printf ' RUST_LOG:           %s\n' "${RUST_LOG:-info}"
+printf ' PRIVATE_PROVIDERS:  %s -> CHAT_ALLOW_PRIVATE_PROVIDERS=%s\n' "${ALLOW_PRIVATE_PROVIDERS:-false}" "${CHAT_ALLOW_PRIVATE_PROVIDERS:-(unset)}"
 
 printf ' /data mounts:\n'
 grep ' /data' /proc/mounts 2>/dev/null | sed 's/^/   /' || true

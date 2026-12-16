@@ -22,3 +22,12 @@ The web interface is accessible on port **8080** (configurable) or via the **Ope
 ## Auto-sync
 
 Drop your DJI log files into `/share/drone-logs/` (or any path under `/share` or `/media`) and configure `SYNC_LOGS_PATH` to auto-import them on startup.
+
+## AI chat with private providers
+
+The built-in AI chat refuses OpenAI-compatible provider endpoints on private
+network ranges (e.g. `http://192.168.x.x:11434/v1`) unless **Allow private
+providers** (`ALLOW_PRIVATE_PROVIDERS`) is enabled in the add-on Configuration.
+This only lifts the private-range block; cloud metadata, link-local, multicast
+and unspecified addresses stay blocked. Enable it only on a trusted network —
+it lets authorized profile users point the app at LAN hosts.
