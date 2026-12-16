@@ -1,18 +1,23 @@
 #!/usr/bin/env bash
 set -e
 
+# Store persistent data outside /data/drone-logbook because the upstream image
+# declares VOLUME ["/data/drone-logbook"], which Docker shadows with an
+# anonymous volume on top of HA Supervisor's persistent /data bind mount.
+export DATA_DIR="/data/open-dronelog"
+mkdir -p "$DATA_DIR"
+
 # Always print banner first so we can see in logs whether the wrapper ran
 printf '=============================================\n'
 printf ' Open DroneLog — Home Assistant App (ebswift fork)\n'
-printf ' DATA_DIR:           /data/drone-logbook\n'
+printf ' DATA_DIR:           %s\n' "$DATA_DIR"
 
 CONFIG_PATH="/data/options.json"
 
 if [ -f "$CONFIG_PATH" ]; then
     DJI_API_KEY=$(jq -r '.DJI_API_KEY // empty' "$CONFIG_PATH")
     if [ -n "$DJI_API_KEY" ]; then
-        mkdir -p /data/drone-logbook
-        echo "{\"api_key\": \"$DJI_API_KEY\"}" > /data/drone-logbook/config.json
+        export DJI_API_KEY
     fi
 
     KEEP_UPLOADED_FILES=$(jq -r '.KEEP_UPLOADED_FILES // "true"' "$CONFIG_PATH")
@@ -36,14 +41,27 @@ else
     printf ' WARNING: /data/options.json not found - using defaults\n'
 fi
 
+if [ -n "${DJI_API_KEY:-}" ]; then
+    printf ' DJI_API_KEY:        (configured)\n'
+else
+    printf ' DJI_API_KEY:        (default)\n'
+fi
+printf ' KEEP_UPLOADED_FILES:%s\n' " ${KEEP_UPLOADED_FILES:-true}"
 printf ' SYNC_LOGS_PATH:     %s\n' "${SYNC_LOGS_PATH:-(not set)}"
 printf ' SYNC_INTERVAL:      %s\n' "${SYNC_INTERVAL:-(not set)}"
 printf ' RUST_LOG:           %s\n' "${RUST_LOG:-info}"
 
-# Debug: show what files the container actually sees in the sync path
-if [ -n "$SYNC_LOGS_PATH" ] && [ -d "$SYNC_LOGS_PATH" ]; then
+printf ' /data mounts:\n'
+grep ' /data' /proc/mounts 2>/dev/null | sed 's/^/   /' || true
+printf ' /data contents:\n'
+ls -la /data 2>/dev/null | sed 's/^/   /' || true
+printf ' %s contents:\n' "$DATA_DIR"
+ls -la "$DATA_DIR" 2>/dev/null | sed 's/^/   /' || true
+
+# Show what files the container sees in the sync path
+if [ -n "${SYNC_LOGS_PATH:-}" ] && [ -d "$SYNC_LOGS_PATH" ]; then
     printf ' Files visible in sync path (first 10):\n'
-    ls -1 "$SYNC_LOGS_PATH"/*.txt "$SYNC_LOGS_PATH"/*.dat 2>/dev/null | head -10 || printf '   (no matching .txt/.dat files or dir empty)\n'
+    ls -1 "$SYNC_LOGS_PATH" 2>/dev/null | head -10 | sed 's/^/   /' || true
 else
     printf ' SYNC_LOGS_PATH dir does not exist or is not set\n'
 fi
